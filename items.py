@@ -103,7 +103,7 @@ class Oxygen:
         
         pygame.draw.ellipse(surface, (0, 100, 0), (center_x - 8, center_y - 12, 16, 5))
         
-        font = pygame.font.SysFont(None, 14)
+        font = pygame.font.Font(None, 14)
         text = font.render("O2", True, WHITE)
         text_rect = text.get_rect(center=(center_x, center_y + 5))
         surface.blit(text, text_rect)

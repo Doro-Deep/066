@@ -2,6 +2,7 @@ import pygame
 import sys
 import random
 from config import *
+from chinese_font import get_font
 from player import Submarine
 from enemies import Mine, Octopus
 from items import Diver, Oxygen
@@ -15,7 +16,7 @@ class Game:
         self.screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT))
         pygame.display.set_caption(TITLE)
         self.clock = pygame.time.Clock()
-        self.font = pygame.font.SysFont(None, 36)
+        self.font = get_font(36)
         
         self.running = True
         self.game_state = "start"

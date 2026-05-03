@@ -1,5 +1,6 @@
 import pygame
 from config import *
+from chinese_font import get_font
 
 class ScoreSystem:
     def __init__(self):
@@ -103,12 +104,12 @@ class HUD:
                 color = RED
             pygame.draw.rect(screen, color, fill_rect)
         
-        font = pygame.font.SysFont(None, 18)
+        font = get_font(18)
         text = font.render(f"O2: {int(oxygen)}%", True, WHITE)
         screen.blit(text, (x + width // 2 - 30, y + 2))
     
     def draw_lives(self, screen, lives, x, y):
-        font = pygame.font.SysFont(None, 30)
+        font = get_font(30)
         text = font.render("生命: ", True, WHITE)
         screen.blit(text, (x, y))
         
@@ -124,9 +125,9 @@ class HUD:
         overlay.fill((0, 0, 0, 180))
         screen.blit(overlay, (0, 0))
         
-        font_large = pygame.font.SysFont(None, 72)
-        font_medium = pygame.font.SysFont(None, 48)
-        font_small = pygame.font.SysFont(None, 36)
+        font_large = get_font(72)
+        font_medium = get_font(48)
+        font_small = get_font(36)
         
         game_over_text = font_large.render("游戏结束", True, RED)
         screen.blit(game_over_text, (SCREEN_WIDTH // 2 - game_over_text.get_width() // 2, SCREEN_HEIGHT // 3))
@@ -144,9 +145,9 @@ class HUD:
         screen.blit(restart_text, (SCREEN_WIDTH // 2 - restart_text.get_width() // 2, SCREEN_HEIGHT * 3 // 4))
     
     def draw_start_screen(self, screen):
-        font_large = pygame.font.SysFont(None, 72)
-        font_medium = pygame.font.SysFont(None, 48)
-        font_small = pygame.font.SysFont(None, 32)
+        font_large = get_font(72)
+        font_medium = get_font(48)
+        font_small = get_font(32)
         
         title_text = font_large.render("深海潜艇救援队", True, CYAN)
         screen.blit(title_text, (SCREEN_WIDTH // 2 - title_text.get_width() // 2, SCREEN_HEIGHT // 4))
