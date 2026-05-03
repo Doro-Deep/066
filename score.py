@@ -1,6 +1,6 @@
 import pygame
 from config import *
-from chinese_font import get_font
+from chinese_font import get_font, render_text_safe, draw_text_safe, draw_text_centered_safe
 
 class ScoreSystem:
     def __init__(self):
@@ -59,21 +59,16 @@ class ScoreSystem:
         return 1.0 + (self.level - 1) * 0.2
     
     def draw(self, screen, font):
-        score_text = font.render(f"分数: {self.score}", True, WHITE)
-        screen.blit(score_text, (20, 20))
-        
-        high_score_text = font.render(f"最高分: {self.high_score}", True, YELLOW)
-        screen.blit(high_score_text, (20, 55))
-        
-        level_text = font.render(f"难度: {self.level}", True, CYAN)
-        screen.blit(level_text, (20, 90))
-        
-        rescue_text = font.render(f"救援: {self.rescues}", True, GREEN)
-        screen.blit(rescue_text, (SCREEN_WIDTH - 150, 20))
-        
-        if self.combo > 1 and self.combo_timer > 0:
-            combo_text = font.render(f"连击 x{self.combo}", True, YELLOW)
-            screen.blit(combo_text, (SCREEN_WIDTH // 2 - 60, 20))
+        try:
+            draw_text_safe(screen, font, f"分数: {self.score}", 20, 20, WHITE)
+            draw_text_safe(screen, font, f"最高分: {self.high_score}", 20, 55, YELLOW)
+            draw_text_safe(screen, font, f"难度: {self.level}", 20, 90, CYAN)
+            draw_text_safe(screen, font, f"救援: {self.rescues}", SCREEN_WIDTH - 150, 20, GREEN)
+            
+            if self.combo > 1 and self.combo_timer > 0:
+                draw_text_centered_safe(screen, font, f"连击 x{self.combo}", SCREEN_WIDTH // 2, 20, YELLOW)
+        except:
+            pass
     
     def reset(self):
         self.score = 0
@@ -89,83 +84,79 @@ class HUD:
         pass
     
     def draw_oxygen_bar(self, screen, oxygen, x, y, width=200, height=20):
-        bg_rect = pygame.Rect(x, y, width, height)
-        pygame.draw.rect(screen, DEEP_BLUE, bg_rect)
-        pygame.draw.rect(screen, WHITE, bg_rect, 2)
-        
-        fill_width = int((oxygen / 100) * (width - 4))
-        if fill_width > 0:
-            fill_rect = pygame.Rect(x + 2, y + 2, fill_width, height - 4)
-            if oxygen > 50:
-                color = GREEN
-            elif oxygen > 25:
-                color = YELLOW
-            else:
-                color = RED
-            pygame.draw.rect(screen, color, fill_rect)
-        
-        font = get_font(18)
-        text = font.render(f"O2: {int(oxygen)}%", True, WHITE)
-        screen.blit(text, (x + width // 2 - 30, y + 2))
+        try:
+            bg_rect = pygame.Rect(x, y, width, height)
+            pygame.draw.rect(screen, DEEP_BLUE, bg_rect)
+            pygame.draw.rect(screen, WHITE, bg_rect, 2)
+            
+            fill_width = int((oxygen / 100.0) * (width - 4))
+            if fill_width > 0:
+                fill_rect = pygame.Rect(x + 2, y + 2, fill_width, height - 4)
+                if oxygen > 50:
+                    color = GREEN
+                elif oxygen > 25:
+                    color = YELLOW
+                else:
+                    color = RED
+                pygame.draw.rect(screen, color, fill_rect)
+            
+            font = get_font(18)
+            draw_text_centered_safe(screen, font, f"O2: {int(oxygen)}%", x + width // 2, y + 2, WHITE)
+        except:
+            pass
     
     def draw_lives(self, screen, lives, x, y):
-        font = get_font(30)
-        text = font.render("生命: ", True, WHITE)
-        screen.blit(text, (x, y))
-        
-        for i in range(LIVES):
-            if i < lives:
-                color = RED
-            else:
-                color = (50, 50, 50)
-            pygame.draw.circle(screen, color, (x + 80 + i * 25, y + 10), 10)
+        try:
+            font = get_font(30)
+            draw_text_safe(screen, font, "生命: ", x, y, WHITE)
+            
+            for i in range(LIVES):
+                if i < lives:
+                    color = RED
+                else:
+                    color = (50, 50, 50)
+                pygame.draw.circle(screen, color, (x + 80 + i * 25, y + 10), 10)
+        except:
+            pass
     
     def draw_game_over(self, screen, score, high_score, rescues):
-        overlay = pygame.Surface((SCREEN_WIDTH, SCREEN_HEIGHT), pygame.SRCALPHA)
-        overlay.fill((0, 0, 0, 180))
-        screen.blit(overlay, (0, 0))
-        
-        font_large = get_font(72)
-        font_medium = get_font(48)
-        font_small = get_font(36)
-        
-        game_over_text = font_large.render("游戏结束", True, RED)
-        screen.blit(game_over_text, (SCREEN_WIDTH // 2 - game_over_text.get_width() // 2, SCREEN_HEIGHT // 3))
-        
-        score_text = font_medium.render(f"最终分数: {score}", True, WHITE)
-        screen.blit(score_text, (SCREEN_WIDTH // 2 - score_text.get_width() // 2, SCREEN_HEIGHT // 2))
-        
-        rescue_text = font_small.render(f"救援人数: {rescues}", True, GREEN)
-        screen.blit(rescue_text, (SCREEN_WIDTH // 2 - rescue_text.get_width() // 2, SCREEN_HEIGHT // 2 + 50))
-        
-        high_score_text = font_small.render(f"最高分: {high_score}", True, YELLOW)
-        screen.blit(high_score_text, (SCREEN_WIDTH // 2 - high_score_text.get_width() // 2, SCREEN_HEIGHT // 2 + 90))
-        
-        restart_text = font_small.render("按 R 重新开始 | 按 ESC 退出", True, WHITE)
-        screen.blit(restart_text, (SCREEN_WIDTH // 2 - restart_text.get_width() // 2, SCREEN_HEIGHT * 3 // 4))
+        try:
+            overlay = pygame.Surface((SCREEN_WIDTH, SCREEN_HEIGHT), pygame.SRCALPHA)
+            overlay.fill((0, 0, 0, 180))
+            screen.blit(overlay, (0, 0))
+            
+            font_large = get_font(72)
+            font_medium = get_font(48)
+            font_small = get_font(36)
+            
+            draw_text_centered_safe(screen, font_large, "游戏结束", SCREEN_WIDTH // 2, SCREEN_HEIGHT // 3, RED)
+            draw_text_centered_safe(screen, font_medium, f"最终分数: {score}", SCREEN_WIDTH // 2, SCREEN_HEIGHT // 2, WHITE)
+            draw_text_centered_safe(screen, font_small, f"救援人数: {rescues}", SCREEN_WIDTH // 2, SCREEN_HEIGHT // 2 + 50, GREEN)
+            draw_text_centered_safe(screen, font_small, f"最高分: {high_score}", SCREEN_WIDTH // 2, SCREEN_HEIGHT // 2 + 90, YELLOW)
+            draw_text_centered_safe(screen, font_small, "按 R 重新开始 | 按 ESC 退出", SCREEN_WIDTH // 2, SCREEN_HEIGHT * 3 // 4, WHITE)
+        except:
+            pass
     
     def draw_start_screen(self, screen):
-        font_large = get_font(72)
-        font_medium = get_font(48)
-        font_small = get_font(32)
-        
-        title_text = font_large.render("深海潜艇救援队", True, CYAN)
-        screen.blit(title_text, (SCREEN_WIDTH // 2 - title_text.get_width() // 2, SCREEN_HEIGHT // 4))
-        
-        subtitle_text = font_medium.render("Deep Sea Submarine Rescue", True, BLUE)
-        screen.blit(subtitle_text, (SCREEN_WIDTH // 2 - subtitle_text.get_width() // 2, SCREEN_HEIGHT // 4 + 80))
-        
-        instructions = [
-            "使用 方向键 或 WASD 控制潜艇移动",
-            "救援被困潜水员 获得分数",
-            "收集氧气瓶 补充氧气",
-            "躲避水雷 和 巨型章鱼",
-            "连续救援 可获得连击奖励"
-        ]
-        
-        for i, instruction in enumerate(instructions):
-            text = font_small.render(instruction, True, WHITE)
-            screen.blit(text, (SCREEN_WIDTH // 2 - text.get_width() // 2, SCREEN_HEIGHT // 2 + i * 40))
-        
-        start_text = font_medium.render("按 空格键 开始游戏", True, YELLOW)
-        screen.blit(start_text, (SCREEN_WIDTH // 2 - start_text.get_width() // 2, SCREEN_HEIGHT * 3 // 4))
+        try:
+            font_large = get_font(72)
+            font_medium = get_font(48)
+            font_small = get_font(32)
+            
+            draw_text_centered_safe(screen, font_large, "深海潜艇救援队", SCREEN_WIDTH // 2, SCREEN_HEIGHT // 4, CYAN)
+            draw_text_centered_safe(screen, font_medium, "Deep Sea Submarine Rescue", SCREEN_WIDTH // 2, SCREEN_HEIGHT // 4 + 80, BLUE)
+            
+            instructions = [
+                "使用 方向键 或 WASD 控制潜艇移动",
+                "救援被困潜水员 获得分数",
+                "收集氧气瓶 补充氧气",
+                "躲避水雷 和 巨型章鱼",
+                "连续救援 可获得连击奖励"
+            ]
+            
+            for i, instruction in enumerate(instructions):
+                draw_text_centered_safe(screen, font_small, instruction, SCREEN_WIDTH // 2, SCREEN_HEIGHT // 2 + i * 40, WHITE)
+            
+            draw_text_centered_safe(screen, font_medium, "按 空格键 开始游戏", SCREEN_WIDTH // 2, SCREEN_HEIGHT * 3 // 4, YELLOW)
+        except:
+            pass

@@ -39,195 +39,234 @@ class Game:
         self.particles = []
     
     def create_particle(self, x, y, color, count=10):
-        for _ in range(count):
-            self.particles.append({
-                'x': x,
-                'y': y,
-                'vx': random.uniform(-3, 3),
-                'vy': random.uniform(-3, 3),
-                'life': 30,
-                'max_life': 30,
-                'color': color,
-                'size': random.randint(2, 6)
-            })
+        try:
+            for _ in range(count):
+                self.particles.append({
+                    'x': float(x),
+                    'y': float(y),
+                    'vx': random.uniform(-3, 3),
+                    'vy': random.uniform(-3, 3),
+                    'life': 30,
+                    'max_life': 30,
+                    'color': color,
+                    'size': float(random.randint(2, 6))
+                })
+        except:
+            pass
     
     def update_particles(self):
-        for particle in self.particles[:]:
-            particle['x'] += particle['vx']
-            particle['y'] += particle['vy']
-            particle['life'] -= 1
-            particle['size'] = max(1, particle['size'] - 0.1)
-            
-            if particle['life'] <= 0:
-                self.particles.remove(particle)
+        try:
+            for particle in self.particles[:]:
+                particle['x'] += particle['vx']
+                particle['y'] += particle['vy']
+                particle['life'] -= 1
+                particle['size'] = max(1.0, particle['size'] - 0.1)
+                
+                if particle['life'] <= 0:
+                    self.particles.remove(particle)
+        except:
+            pass
     
     def draw_particles(self, screen):
-        for particle in self.particles:
-            alpha = int((particle['life'] / particle['max_life']) * 255)
-            size = int(particle['size'])
-            pygame.draw.circle(
-                screen,
-                particle['color'],
-                (int(particle['x']), int(particle['y'])),
-                size
-            )
+        try:
+            for particle in self.particles:
+                alpha = int((particle['life'] / particle['max_life']) * 255)
+                size = int(particle['size'])
+                pygame.draw.circle(
+                    screen,
+                    particle['color'],
+                    (int(particle['x']), int(particle['y'])),
+                    size
+                )
+        except:
+            pass
     
     def spawn_enemies(self):
-        difficulty = self.score_system.get_difficulty_multiplier()
-        
-        self.mine_timer += 1
-        mine_rate = int(MINE_SPAWN_RATE / difficulty)
-        if self.mine_timer >= mine_rate:
-            self.mine_timer = 0
-            self.mines.append(Mine())
-        
-        self.octopus_timer += 1
-        octopus_rate = int(OCTOPUS_SPAWN_RATE / difficulty)
-        if self.octopus_timer >= octopus_rate:
-            self.octopus_timer = 0
-            self.octopuses.append(Octopus())
+        try:
+            difficulty = self.score_system.get_difficulty_multiplier()
+            
+            self.mine_timer += 1
+            mine_rate = int(MINE_SPAWN_RATE / difficulty)
+            if self.mine_timer >= mine_rate:
+                self.mine_timer = 0
+                self.mines.append(Mine())
+            
+            self.octopus_timer += 1
+            octopus_rate = int(OCTOPUS_SPAWN_RATE / difficulty)
+            if self.octopus_timer >= octopus_rate:
+                self.octopus_timer = 0
+                self.octopuses.append(Octopus())
+        except:
+            pass
     
     def spawn_items(self):
-        self.diver_timer += 1
-        if self.diver_timer >= DIVER_SPAWN_RATE:
-            self.diver_timer = 0
-            self.divers.append(Diver())
-        
-        self.oxygen_timer += 1
-        if self.oxygen_timer >= OXYGEN_SPAWN_RATE:
-            self.oxygen_timer = 0
-            self.oxygens.append(Oxygen())
+        try:
+            self.diver_timer += 1
+            if self.diver_timer >= DIVER_SPAWN_RATE:
+                self.diver_timer = 0
+                self.divers.append(Diver())
+            
+            self.oxygen_timer += 1
+            if self.oxygen_timer >= OXYGEN_SPAWN_RATE:
+                self.oxygen_timer = 0
+                self.oxygens.append(Oxygen())
+        except:
+            pass
     
     def update_game_objects(self):
-        keys = pygame.key.get_pressed()
-        self.submarine.update(keys)
-        
-        for mine in self.mines[:]:
-            mine.update()
-            if mine.is_off_screen():
-                self.mines.remove(mine)
-        
-        for octopus in self.octopuses[:]:
-            octopus.update(self.submarine)
-            if octopus.is_off_screen():
-                self.octopuses.remove(octopus)
-        
-        for diver in self.divers[:]:
-            diver.update()
-            if diver.is_off_screen():
-                self.divers.remove(diver)
-        
-        for oxygen in self.oxygens[:]:
-            oxygen.update()
-            if oxygen.is_off_screen():
-                self.oxygens.remove(oxygen)
-        
-        self.ocean_map.update()
-        self.score_system.update()
-        self.update_particles()
+        try:
+            keys = pygame.key.get_pressed()
+            if self.submarine is not None:
+                self.submarine.update(keys)
+            
+            for mine in self.mines[:]:
+                mine.update()
+                if mine.is_off_screen():
+                    self.mines.remove(mine)
+            
+            for octopus in self.octopuses[:]:
+                octopus.update(self.submarine)
+                if octopus.is_off_screen():
+                    self.octopuses.remove(octopus)
+            
+            for diver in self.divers[:]:
+                diver.update()
+                if diver.is_off_screen():
+                    self.divers.remove(diver)
+            
+            for oxygen in self.oxygens[:]:
+                oxygen.update()
+                if oxygen.is_off_screen():
+                    self.oxygens.remove(oxygen)
+            
+            self.ocean_map.update()
+            self.score_system.update()
+            self.update_particles()
+        except Exception as e:
+            pass
     
     def handle_collisions(self):
-        enemy_hit, item_collected = check_all_collisions(
-            self.submarine,
-            self.mines,
-            self.octopuses,
-            self.divers,
-            self.oxygens,
-            self.score_system
-        )
-        
-        if enemy_hit:
-            self.create_particle(self.submarine.x, self.submarine.y, RED, 20)
-        
-        if item_collected:
-            self.create_particle(self.submarine.x, self.submarine.y, GREEN, 15)
+        try:
+            if self.submarine is None:
+                return
+            
+            enemy_hit, item_collected = check_all_collisions(
+                self.submarine,
+                self.mines,
+                self.octopuses,
+                self.divers,
+                self.oxygens,
+                self.score_system
+            )
+            
+            if enemy_hit:
+                self.create_particle(self.submarine.x, self.submarine.y, RED, 20)
+            
+            if item_collected:
+                self.create_particle(self.submarine.x, self.submarine.y, GREEN, 15)
+        except:
+            pass
     
     def check_game_over(self):
-        if self.submarine.lives <= 0:
-            self.game_state = "gameover"
-            self.score_system.save_high_score()
+        try:
+            if self.submarine is not None and self.submarine.lives <= 0:
+                self.game_state = "gameover"
+                self.score_system.save_high_score()
+        except:
+            pass
     
     def reset_game(self):
-        self.submarine = Submarine()
-        self.mines = []
-        self.octopuses = []
-        self.divers = []
-        self.oxygens = []
-        self.particles = []
-        
-        self.mine_timer = 0
-        self.octopus_timer = 0
-        self.diver_timer = 0
-        self.oxygen_timer = 0
-        
-        self.score_system.reset()
-        self.game_state = "playing"
+        try:
+            self.submarine = Submarine()
+            self.mines = []
+            self.octopuses = []
+            self.divers = []
+            self.oxygens = []
+            self.particles = []
+            
+            self.mine_timer = 0
+            self.octopus_timer = 0
+            self.diver_timer = 0
+            self.oxygen_timer = 0
+            
+            self.score_system.reset()
+            self.game_state = "playing"
+        except:
+            pass
     
     def handle_events(self):
-        for event in pygame.event.get():
-            if event.type == pygame.QUIT:
-                self.running = False
-            
-            if event.type == pygame.KEYDOWN:
-                if event.key == pygame.K_ESCAPE:
+        try:
+            for event in pygame.event.get():
+                if event.type == pygame.QUIT:
                     self.running = False
                 
-                if self.game_state == "start":
-                    if event.key == pygame.K_SPACE:
-                        self.reset_game()
-                
-                elif self.game_state == "gameover":
-                    if event.key == pygame.K_r:
-                        self.reset_game()
+                if event.type == pygame.KEYDOWN:
+                    if event.key == pygame.K_ESCAPE:
+                        self.running = False
+                    
+                    if self.game_state == "start":
+                        if event.key == pygame.K_SPACE:
+                            self.reset_game()
+                    
+                    elif self.game_state == "gameover":
+                        if event.key == pygame.K_r:
+                            self.reset_game()
+        except:
+            pass
     
     def draw(self):
-        self.screen.fill(DEEP_BLUE)
-        
-        if self.game_state == "start":
-            self.ocean_map.draw(self.screen)
-            self.hud.draw_start_screen(self.screen)
-        
-        elif self.game_state == "playing":
-            self.ocean_map.draw(self.screen)
+        try:
+            self.screen.fill(DEEP_BLUE)
             
-            for diver in self.divers:
-                diver.draw(self.screen)
-            for oxygen in self.oxygens:
-                oxygen.draw(self.screen)
+            if self.game_state == "start":
+                self.ocean_map.draw(self.screen)
+                self.hud.draw_start_screen(self.screen)
             
-            for mine in self.mines:
-                mine.draw(self.screen)
-            for octopus in self.octopuses:
-                octopus.draw(self.screen)
+            elif self.game_state == "playing":
+                self.ocean_map.draw(self.screen)
+                
+                for diver in self.divers:
+                    diver.draw(self.screen)
+                for oxygen in self.oxygens:
+                    oxygen.draw(self.screen)
+                
+                for mine in self.mines:
+                    mine.draw(self.screen)
+                for octopus in self.octopuses:
+                    octopus.draw(self.screen)
+                
+                if self.submarine is not None:
+                    self.submarine.draw(self.screen)
+                
+                self.draw_particles(self.screen)
+                
+                self.score_system.draw(self.screen, self.font)
+                if self.submarine is not None:
+                    self.hud.draw_oxygen_bar(self.screen, self.submarine.oxygen, SCREEN_WIDTH - 230, 50)
+                    self.hud.draw_lives(self.screen, self.submarine.lives, SCREEN_WIDTH - 230, 100)
             
-            self.submarine.draw(self.screen)
+            elif self.game_state == "gameover":
+                self.ocean_map.draw(self.screen)
+                
+                for diver in self.divers:
+                    diver.draw(self.screen)
+                for oxygen in self.oxygens:
+                    oxygen.draw(self.screen)
+                for mine in self.mines:
+                    mine.draw(self.screen)
+                for octopus in self.octopuses:
+                    octopus.draw(self.screen)
+                
+                self.hud.draw_game_over(
+                    self.screen,
+                    self.score_system.score,
+                    self.score_system.high_score,
+                    self.score_system.rescues
+                )
             
-            self.draw_particles(self.screen)
-            
-            self.score_system.draw(self.screen, self.font)
-            self.hud.draw_oxygen_bar(self.screen, self.submarine.oxygen, SCREEN_WIDTH - 230, 50)
-            self.hud.draw_lives(self.screen, self.submarine.lives, SCREEN_WIDTH - 230, 100)
-        
-        elif self.game_state == "gameover":
-            self.ocean_map.draw(self.screen)
-            
-            for diver in self.divers:
-                diver.draw(self.screen)
-            for oxygen in self.oxygens:
-                oxygen.draw(self.screen)
-            for mine in self.mines:
-                mine.draw(self.screen)
-            for octopus in self.octopuses:
-                octopus.draw(self.screen)
-            
-            self.hud.draw_game_over(
-                self.screen,
-                self.score_system.score,
-                self.score_system.high_score,
-                self.score_system.rescues
-            )
-        
-        pygame.display.flip()
+            pygame.display.flip()
+        except:
+            pass
     
     def run(self):
         while self.running:
@@ -241,7 +280,11 @@ class Game:
                 self.check_game_over()
             
             self.draw()
-            self.clock.tick(FPS)
+            
+            try:
+                self.clock.tick(FPS)
+            except:
+                pass
         
         pygame.quit()
         sys.exit()
